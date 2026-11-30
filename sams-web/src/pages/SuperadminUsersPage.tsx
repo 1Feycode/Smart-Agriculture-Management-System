@@ -100,7 +100,13 @@ export function SuperadminUsersPage() {
     setFeedback(null)
     setSubmitting(true)
     try {
-      await updateManagedUserAccess(profile.uid, role, profile.status === 'active' ? 'active' : 'inactive')
+      await updateManagedUserAccess(
+        profile.uid,
+        role,
+        profile.status === 'active' ? 'active' : 'inactive',
+        currentUser?.uid ?? '',
+        'Superadmin changed the account role.',
+      )
       await refreshUsers()
       setFeedback(`${profile.displayName}'s role is now ${roleLabels[role]}.`)
     } catch (saveError) {
@@ -120,7 +126,15 @@ export function SuperadminUsersPage() {
     setFeedback(null)
     setSubmitting(true)
     try {
-      await updateManagedUserAccess(profile.uid, profile.role, nextStatus)
+      await updateManagedUserAccess(
+        profile.uid,
+        profile.role,
+        nextStatus,
+        currentUser?.uid ?? '',
+        nextStatus === 'inactive'
+          ? 'Superadmin deactivated SAMS access.'
+          : 'Superadmin reactivated SAMS access.',
+      )
       await refreshUsers()
       setFeedback(nextStatus === 'inactive'
         ? `${profile.displayName}'s SAMS access is deactivated. Their Firebase Authentication account remains in place.`

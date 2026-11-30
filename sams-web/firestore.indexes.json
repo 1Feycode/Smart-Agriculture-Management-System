@@ -52,6 +52,13 @@
         { "fieldPath": "assignedExpertUid", "order": "ASCENDING" },
         { "fieldPath": "testDate", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "activityLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "occurredAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

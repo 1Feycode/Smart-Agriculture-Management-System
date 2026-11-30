@@ -3,6 +3,7 @@ import { DashboardLayout } from '../layouts/DashboardLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
 import { AboutPage } from '../pages/AboutPage'
 import { AccountEntryPage } from '../pages/AccountEntryPage'
+import { AdminActivityPage } from '../pages/AdminActivityPage'
 import { AdminSoilTestsPage } from '../pages/AdminSoilTestsPage'
 import { AccessDeniedPage } from '../pages/AccessDeniedPage'
 import { CropCatalogPage } from '../pages/CropCatalogPage'
@@ -139,6 +140,7 @@ export const router = createBrowserRouter([
       { path: 'crops/:cropId/edit', element: <CropFormPage /> },
       { path: 'soil-tests', element: <AdminSoilTestsPage /> },
       { path: 'soil-tests/:soilTestId', element: <SoilTestDetailsPage /> },
+      { path: 'activity', element: <AdminActivityPage /> },
       { path: '*', element: <DashboardPlaceholderPage role="admin" /> },
     ],
   },
@@ -154,6 +156,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <DashboardPlaceholderPage role="superadmin" /> },
       { path: 'users', element: <SuperadminUsersPage /> },
+      { path: 'activity', element: <AdminActivityPage /> },
       { path: '*', element: <DashboardPlaceholderPage role="superadmin" /> },
     ],
   },

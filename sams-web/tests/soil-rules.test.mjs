@@ -210,4 +210,40 @@ test('soil tests enforce farmer ownership, admin assignment, and assigned-expert
     verificationStatus: 'verified',
     updatedAt: serverTimestamp(),
   }))
+
+  await assertSucceeds(setDoc(doc(adminDb, 'activityLogs/admin-assignment'), {
+    actorUid: 'soil-admin',
+    action: 'soil_expert_assigned',
+    entityType: 'soilTest',
+    entityId: 'soil-test-1',
+    occurredAt: serverTimestamp(),
+    afterSummary: { assignedExpertUid: 'soil-expert-1' },
+  }))
+  await assertSucceeds(getDoc(doc(adminDb, 'activityLogs/admin-assignment')))
+  await assertSucceeds(setDoc(doc(assignedExpertDb, 'activityLogs/expert-review'), {
+    actorUid: 'soil-expert-1',
+    action: 'soil_reviewed',
+    entityType: 'soilTest',
+    entityId: 'soil-test-1',
+    occurredAt: serverTimestamp(),
+    afterSummary: { verificationStatus: 'verified', reviewNotesPresent: true },
+  }))
+  await assertFails(setDoc(doc(farmerDb, 'activityLogs/farmer-forged'), {
+    actorUid: 'soil-farmer-1',
+    action: 'role_changed',
+    entityType: 'user',
+    entityId: 'soil-farmer-1',
+    occurredAt: serverTimestamp(),
+  }))
+  await assertFails(setDoc(doc(assignedExpertDb, 'activityLogs/expert-forged'), {
+    actorUid: 'soil-expert-1',
+    action: 'role_changed',
+    entityType: 'user',
+    entityId: 'soil-expert-1',
+    occurredAt: serverTimestamp(),
+  }))
+  await assertFails(updateDoc(doc(adminDb, 'activityLogs/admin-assignment'), {
+    reason: 'Tampered audit summary',
+  }))
+  await assertFails(deleteDoc(doc(adminDb, 'activityLogs/admin-assignment')))
 })

@@ -33,6 +33,10 @@ export function DashboardLayout({ role }: DashboardLayoutProps) {
       ? 'Review only soil-test records assigned to your active expert account.'
       : role === 'admin' && location.pathname.startsWith('/admin/soil-tests')
         ? 'Assign farmer-submitted soil-test records to active agricultural experts.'
+      : role === 'admin' && location.pathname.startsWith('/admin/activity')
+        ? 'Review append-only records of privileged administrative actions.'
+      : role === 'superadmin' && location.pathname.startsWith('/superadmin/activity')
+        ? 'Review append-only records of account and privileged system actions.'
     : 'A foundation shell for future SAMS workflows.'
   const breadcrumbs: BreadcrumbItem[] = [
     { label: navigation.label, href: navigation.basePath },

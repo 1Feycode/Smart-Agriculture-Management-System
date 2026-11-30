@@ -149,12 +149,14 @@ export async function createManagedAccount(
     try {
       await authSdk.updateProfile(createdUser, { displayName })
       if (!createdUser.email) throw new Error('The created account has no email address.')
+      const actorUid = services.auth.currentUser?.uid
+      if (!actorUid) throw new Error('The supervising superadmin session could not be identified.')
       await createManagedUserProfile({
         uid: createdUser.uid,
         displayName,
         email: createdUser.email,
         role,
-      })
+      }, actorUid)
     } catch (error) {
       try {
         await authSdk.deleteUser(createdUser)

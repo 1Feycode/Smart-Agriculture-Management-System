@@ -7,6 +7,7 @@ import {
   type CropCategoryInput,
   type CropInput,
 } from '../types/crop'
+import { createActivityLog } from './activityLogService'
 
 export async function listPublicCrops(): Promise<Crop[]> {
   const { firestore } = await getFirebaseServices()
@@ -76,6 +77,12 @@ export async function createCrop(input: CropInput, editorUid: string): Promise<s
     updatedAt: now,
     updatedByUid: editorUid,
   })
+  await createActivityLog(editorUid, {
+    action: 'crop_created',
+    entityType: 'crop',
+    entityId: record.id,
+    afterSummary: { name: input.name, status: input.status, reviewStatus: input.reviewStatus },
+  })
   return record.id
 }
 
@@ -91,9 +98,15 @@ export async function updateCrop(
     updatedAt: sdk.serverTimestamp(),
     updatedByUid: editorUid,
   })
+  await createActivityLog(editorUid, {
+    action: 'crop_updated',
+    entityType: 'crop',
+    entityId: cropId,
+    afterSummary: { name: input.name, status: input.status, reviewStatus: input.reviewStatus },
+  })
 }
 
-export async function createCropCategory(input: CropCategoryInput): Promise<string> {
+export async function createCropCategory(input: CropCategoryInput, actorUid: string): Promise<string> {
   const { firestore } = await getFirebaseServices()
   const sdk = await import('firebase/firestore')
   const now = sdk.serverTimestamp()
@@ -102,18 +115,31 @@ export async function createCropCategory(input: CropCategoryInput): Promise<stri
     createdAt: now,
     updatedAt: now,
   })
+  await createActivityLog(actorUid, {
+    action: 'crop_category_created',
+    entityType: 'cropCategory',
+    entityId: record.id,
+    afterSummary: { name: input.name, status: input.status },
+  })
   return record.id
 }
 
 export async function updateCropCategory(
   categoryId: string,
   input: CropCategoryInput,
+  actorUid: string,
 ): Promise<void> {
   const { firestore } = await getFirebaseServices()
   const sdk = await import('firebase/firestore')
   await sdk.updateDoc(sdk.doc(firestore, 'cropCategories', categoryId), {
     ...input,
     updatedAt: sdk.serverTimestamp(),
+  })
+  await createActivityLog(actorUid, {
+    action: 'crop_category_updated',
+    entityType: 'cropCategory',
+    entityId: categoryId,
+    afterSummary: { name: input.name, status: input.status },
   })
 }
 

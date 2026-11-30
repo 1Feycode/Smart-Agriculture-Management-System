@@ -17,7 +17,7 @@ import { formatLabel } from '../utils/formatLabel'
 
 export function SoilTestDetailsPage() {
   const { soilTestId } = useParams()
-  const { role } = useAuth()
+  const { role, user } = useAuth()
   const location = useLocation()
   const [record, setRecord] = useState<SoilTest | null>(null)
   const [loadedId, setLoadedId] = useState<string | null>(null)
@@ -61,7 +61,7 @@ export function SoilTestDetailsPage() {
     setFeedback(null)
     setSubmitting(true)
     try {
-      await reviewSoilTest(soilTestId, reviewStatus, reviewNotes)
+      await reviewSoilTest(soilTestId, reviewStatus, reviewNotes, user?.uid ?? '')
       const updatedRecord = await getSoilTest(soilTestId)
       setRecord(updatedRecord)
       setFeedback('Expert review saved.')
@@ -79,7 +79,7 @@ export function SoilTestDetailsPage() {
     setFeedback(null)
     setSubmitting(true)
     try {
-      await assignSoilTest(soilTestId, expertUid.trim())
+      await assignSoilTest(soilTestId, expertUid.trim(), user?.uid ?? '')
       const updatedRecord = await getSoilTest(soilTestId)
       setRecord(updatedRecord)
       setExpertUid(updatedRecord?.assignedExpertUid ?? '')
@@ -97,7 +97,7 @@ export function SoilTestDetailsPage() {
     setFeedback(null)
     setSubmitting(true)
     try {
-      await assignSoilTest(soilTestId, null)
+      await assignSoilTest(soilTestId, null, user?.uid ?? '')
       const updatedRecord = await getSoilTest(soilTestId)
       setRecord(updatedRecord)
       setExpertUid('')

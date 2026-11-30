@@ -38,6 +38,13 @@ This setup avoids Cloud Functions and uses Firebase Authentication and Firestore
 - Active administrators can assign an active expert by UID from `/admin/soil-tests`. The existing user-profile rules do not allow administrators to list staff profiles, so an administrator must obtain the expert UID through the existing superadmin workflow. Only the assigned active expert can review a record and update its review notes or verification status.
 - Deploy the updated Firestore Rules and soil-test indexes before using this phase in production. Run `npm run test:unit` and `npm run test:rules` to validate form data and access rules.
 
+## Phase 6: audit and stabilization foundation
+
+- Privileged staff, crop, and soil-management actions create append-only `activityLogs` records through role-restricted Firestore operations.
+- Active administrators and superadministrators can read the activity log; the app and Rules deny log edits and deletions.
+- The `/admin/activity` page shows recent actor, action, entity, reason, and before/after summaries.
+- Activity logging remains a client-transaction fallback until a trusted Firebase Function or Admin SDK workflow is approved. All log writes require an authenticated actor UID and an active privileged profile.
+
 ## Requirements
 
 - Node.js 20.19+ or 22.12+

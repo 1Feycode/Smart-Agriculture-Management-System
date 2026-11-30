@@ -11,8 +11,10 @@ import {
   updateCropCategory,
 } from '../services/cropService'
 import type { Crop, CropCategory, CropCategoryInput } from '../types/crop'
+import { useAuth } from '../hooks/useAuth'
 
 export function CropManagementPage() {
+  const { user } = useAuth()
   const location = useLocation()
   const [crops, setCrops] = useState<Crop[]>([])
   const [categories, setCategories] = useState<CropCategory[]>([])
@@ -75,10 +77,10 @@ export function CropManagementPage() {
     setSubmitting(true)
     try {
       if (editingCategory) {
-        await updateCropCategory(editingCategory.id, input)
+        await updateCropCategory(editingCategory.id, input, user?.uid ?? '')
         setFeedback('Category updated.')
       } else {
-        await createCropCategory(input)
+        await createCropCategory(input, user?.uid ?? '')
         setFeedback('Category created.')
       }
       setCategoryName('')
@@ -110,7 +112,7 @@ export function CropManagementPage() {
         name: category.name,
         description: category.description,
         status: nextStatus,
-      })
+      }, user?.uid ?? '')
       setFeedback(`${category.name} is now ${nextStatus}.`)
       setReloadKey((key) => key + 1)
     } catch (saveError) {

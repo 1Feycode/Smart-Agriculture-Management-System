@@ -10,10 +10,8 @@ import {
   Leaf,
   MapPin,
   MessageCircleQuestion,
-  ShieldCheck,
   Sprout,
   Store,
-  Users,
   UserRound,
   UserCog,
   type LucideIcon,
@@ -78,14 +76,12 @@ export const dashboardNavigation: Record<DashboardRole, DashboardNavigation> = {
     basePath: '/admin/dashboard',
     items: [
       { label: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard },
-      { label: 'Users', href: '/admin/users', icon: Users },
       { label: 'Crop information', href: '/admin/crops', icon: Leaf },
       { label: 'Soil tests', href: '/admin/soil-tests', icon: FlaskConical },
       { label: 'Fertilizers', href: '/admin/fertilizers', icon: Sprout },
       { label: 'Public content', href: '/admin/content', icon: BookOpen },
       { label: 'Activity log', href: '/admin/activity', icon: Activity },
       { label: 'Reports', href: '/admin/reports', icon: FileText },
-      { label: 'System access', href: '/admin/access', icon: ShieldCheck },
     ],
   },
   superadmin: {
@@ -94,6 +90,7 @@ export const dashboardNavigation: Record<DashboardRole, DashboardNavigation> = {
     items: [
       { label: 'Overview', href: '/superadmin/dashboard', icon: LayoutDashboard },
       { label: 'User management', href: '/superadmin/users', icon: UserCog },
+      { label: 'Activity log', href: '/superadmin/activity', icon: Activity },
     ],
   },
 }

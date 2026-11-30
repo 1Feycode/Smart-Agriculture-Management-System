@@ -8,6 +8,7 @@ import {
   type SoilTestPage,
   type SoilVerificationStatus,
 } from '../types/soil'
+import { createActivityLog } from './activityLogService'
 
 const pageSize = 50
 
@@ -88,6 +89,7 @@ export async function createSoilTest(ownerUid: string, input: SoilTestInput): Pr
 export async function assignSoilTest(
   soilTestId: string,
   assignedExpertUid: string | null,
+  actorUid: string,
 ): Promise<void> {
   const { firestore } = await getFirebaseServices()
   const sdk = await import('firebase/firestore')
@@ -95,12 +97,19 @@ export async function assignSoilTest(
     assignedExpertUid,
     updatedAt: sdk.serverTimestamp(),
   })
+  await createActivityLog(actorUid, {
+    action: assignedExpertUid ? 'soil_expert_assigned' : 'soil_expert_unassigned',
+    entityType: 'soilTest',
+    entityId: soilTestId,
+    afterSummary: { assignedExpertUid: assignedExpertUid ?? null },
+  })
 }
 
 export async function reviewSoilTest(
   soilTestId: string,
   verificationStatus: SoilVerificationStatus,
   reviewNotes: string,
+  actorUid: string,
 ): Promise<void> {
   const { firestore } = await getFirebaseServices()
   const sdk = await import('firebase/firestore')
@@ -108,6 +117,15 @@ export async function reviewSoilTest(
     verificationStatus,
     reviewNotes: reviewNotes.trim() || sdk.deleteField(),
     updatedAt: sdk.serverTimestamp(),
+  })
+  await createActivityLog(actorUid, {
+    action: 'soil_reviewed',
+    entityType: 'soilTest',
+    entityId: soilTestId,
+    afterSummary: {
+      verificationStatus,
+      reviewNotesPresent: Boolean(reviewNotes.trim()),
+    },
   })
 }
 

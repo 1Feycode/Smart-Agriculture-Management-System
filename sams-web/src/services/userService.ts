@@ -90,34 +90,83 @@ export async function listUserProfiles(): Promise<UserProfile[]> {
 
 export async function createManagedUserProfile(
   profile: Pick<UserProfile, 'uid' | 'displayName' | 'email'> & { role: ManagedUserRole },
+  actorUid?: string,
 ): Promise<void> {
   const services = await getFirebaseServices()
   const firestoreSdk = await import('firebase/firestore')
   const now = firestoreSdk.serverTimestamp()
+  const profileRef = firestoreSdk.doc(services.firestore, 'users', profile.uid)
+  const profileData = {
+    ...profile,
+    status: 'active',
+    createdAt: now,
+    updatedAt: now,
+  }
 
-  await firestoreSdk.setDoc(
-    firestoreSdk.doc(services.firestore, 'users', profile.uid),
-    {
-      ...profile,
-      status: 'active',
-      createdAt: now,
-      updatedAt: now,
-    },
-  )
+  if (!actorUid) {
+    await firestoreSdk.setDoc(profileRef, profileData)
+    return
+  }
+
+  await firestoreSdk.runTransaction(services.firestore, async (transaction) => {
+    transaction.set(profileRef, profileData)
+    transaction.set(
+      firestoreSdk.doc(firestoreSdk.collection(services.firestore, 'activityLogs')),
+      {
+        actorUid,
+        action: 'staff_account_created',
+        entityType: 'user',
+        entityId: profile.uid,
+        occurredAt: firestoreSdk.serverTimestamp(),
+        afterSummary: { role: profile.role, status: 'active' },
+        reason: 'Superadmin created a staff account.',
+      },
+    )
+  })
 }
 
 export async function updateManagedUserAccess(
   uid: string,
   role: UserRole,
   status: 'active' | 'inactive',
+  actorUid: string,
+  reason = '',
 ): Promise<void> {
   const services = await getFirebaseServices()
   const firestoreSdk = await import('firebase/firestore')
+  const profileRef = firestoreSdk.doc(services.firestore, 'users', uid)
+  const current = await firestoreSdk.getDoc(profileRef)
+  if (!current.exists()) throw new Error('The account profile could not be found.')
+  const before = parseUserProfile(current.data(), uid)
+  const roleChanged = before.role !== role
+  const statusChanged = before.status !== status
+  const action = statusChanged
+    ? 'account_status_changed'
+    : 'role_changed'
 
-  await firestoreSdk.updateDoc(firestoreSdk.doc(services.firestore, 'users', uid), {
+  await firestoreSdk.runTransaction(services.firestore, async (transaction) => {
+    const latest = await transaction.get(profileRef)
+    if (!latest.exists()) throw new Error('The account profile could not be found.')
+    const latestProfile = parseUserProfile(latest.data(), uid)
+    if (!roleChanged && latestProfile.status === status) return
+
+    transaction.update(profileRef, {
     role,
     status,
     updatedAt: firestoreSdk.serverTimestamp(),
+    })
+
+    const logRef = firestoreSdk.doc(firestoreSdk.collection(services.firestore, 'activityLogs'))
+    transaction.set(logRef, {
+      actorUid,
+      action,
+      entityType: 'user',
+      entityId: uid,
+      occurredAt: firestoreSdk.serverTimestamp(),
+      ...(reason.trim() ? { reason: reason.trim().slice(0, 500) } : {}),
+      beforeSummary: { role: before.role, status: before.status },
+      afterSummary: { role, status },
+    })
   })
 }
 

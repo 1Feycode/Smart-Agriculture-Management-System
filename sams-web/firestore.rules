@@ -110,6 +110,33 @@ service cloud.firestore {
       return value in ['farmer', 'expert', 'dataManager', 'admin', 'superadmin'];
     }
 
+    function validActivityLog(data) {
+      return data.keys().hasAll([
+          'actorUid', 'action', 'entityType', 'entityId', 'occurredAt'
+        ])
+        && data.keys().hasOnly([
+          'actorUid', 'action', 'entityType', 'entityId', 'occurredAt',
+          'reason', 'beforeSummary', 'afterSummary', 'requestId'
+        ])
+        && data.actorUid == request.auth.uid
+        && data.action in [
+          'staff_account_created', 'role_changed', 'account_status_changed',
+          'crop_created', 'crop_updated', 'crop_category_created',
+          'crop_category_updated', 'soil_expert_assigned',
+          'soil_expert_unassigned', 'soil_reviewed', 'farm_created',
+          'farm_updated', 'farm_status_changed'
+        ]
+        && data.entityType in ['user', 'farm', 'crop', 'cropCategory', 'soilTest']
+        && data.entityId is string
+        && data.entityId.size() > 0
+        && data.entityId.size() <= 128
+        && data.occurredAt == request.time
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 500))
+        && (!('beforeSummary' in data) || data.beforeSummary is map)
+        && (!('afterSummary' in data) || data.afterSummary is map)
+        && (!('requestId' in data) || (data.requestId is string && data.requestId.size() <= 100));
+    }
+
     function validProfile(data, uid) {
       return data.keys().hasAll([
           'uid', 'displayName', 'email', 'role', 'status', 'createdAt', 'updatedAt'
@@ -313,6 +340,17 @@ service cloud.firestore {
         );
 
       allow delete: if false;
+    }
+
+    match /activityLogs/{logId} {
+      allow get, list: if activeAdmin() || superadmin();
+      allow create: if validActivityLog(request.resource.data)
+        && (
+          superadmin()
+          || activeAdmin()
+          || (activeExpert() && request.resource.data.action == 'soil_reviewed')
+        );
+      allow update, delete: if false;
     }
 
     match /crops/{cropId} {

@@ -486,6 +486,19 @@ test('farmers self-register and only superadmins can manage user roles and statu
     status: 'inactive',
     updatedAt: serverTimestamp(),
   }))
+  await assertSucceeds(setDoc(doc(superadminDb, 'activityLogs/staff-created'), {
+    actorUid: 'superadmin-1',
+    action: 'staff_account_created',
+    entityType: 'user',
+    entityId: 'staff-1',
+    occurredAt: serverTimestamp(),
+    afterSummary: { role: 'expert', status: 'active' },
+  }))
+  await assertSucceeds(getDoc(doc(superadminDb, 'activityLogs/staff-created')))
+  await assertFails(updateDoc(doc(superadminDb, 'activityLogs/staff-created'), {
+    reason: 'Tampered',
+  }))
+  await assertFails(deleteDoc(doc(superadminDb, 'activityLogs/staff-created')))
 
   await assertSucceeds(getDoc(doc(noRoleDb, 'users/farmer-3')))
   const deactivatedProfile = await getDoc(doc(noRoleDb, 'users/farmer-3'))
