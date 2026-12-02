@@ -500,6 +500,51 @@ test('farmers self-register and only superadmins can manage user roles and statu
   }))
   await assertFails(deleteDoc(doc(superadminDb, 'activityLogs/staff-created')))
 
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'notifications/farmer-1-notification'), {
+      recipientUid: 'farmer-1',
+      type: 'question_answered',
+      title: 'An expert replied',
+      body: 'Your question has an update.',
+      entityPath: '/farmer/questions/question-1',
+      createdAt: serverTimestamp(),
+      readAt: null,
+      dedupeKey: 'question-1-answer-1',
+    })
+    await setDoc(doc(context.firestore(), 'notifications/farmer-3-notification'), {
+      recipientUid: 'farmer-3',
+      type: 'account_status_changed',
+      title: 'Account access changed',
+      body: 'Contact the project owner if you need assistance.',
+      createdAt: serverTimestamp(),
+      readAt: null,
+      dedupeKey: 'account-status-farmer-3',
+    })
+  })
+
+  const ownNotification = doc(farmerDb, 'notifications/farmer-1-notification')
+  await assertSucceeds(getDoc(ownNotification))
+  await assertSucceeds(getDocs(query(
+    collection(farmerDb, 'notifications'),
+    where('recipientUid', '==', 'farmer-1'),
+    orderBy('createdAt', 'desc'),
+  )))
+  await assertFails(getDoc(doc(otherFarmerDb, 'notifications/farmer-1-notification')))
+  await assertFails(getDoc(doc(noRoleDb, 'notifications/farmer-3-notification')))
+  await assertFails(setDoc(doc(farmerDb, 'notifications/farmer-forged'), {
+    recipientUid: 'farmer-1',
+    type: 'question_answered',
+    title: 'Forged notification',
+    body: 'Client-created notifications are not allowed.',
+    createdAt: serverTimestamp(),
+    readAt: null,
+    dedupeKey: 'forged-notification',
+  }))
+  await assertSucceeds(updateDoc(ownNotification, { readAt: serverTimestamp() }))
+  await assertFails(updateDoc(ownNotification, { readAt: null }))
+  await assertFails(updateDoc(ownNotification, { title: 'Tampered notification' }))
+  await assertFails(deleteDoc(ownNotification))
+
   await assertSucceeds(getDoc(doc(noRoleDb, 'users/farmer-3')))
   const deactivatedProfile = await getDoc(doc(noRoleDb, 'users/farmer-3'))
   assert.equal(deactivatedProfile.data()?.status, 'inactive')

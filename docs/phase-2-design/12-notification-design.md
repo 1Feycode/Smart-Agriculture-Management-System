@@ -50,3 +50,7 @@ Exact unread count has a read cost. Prefer loading the newest bounded inbox page
 ## Free-tier strategy
 
 Generate notifications only for events users need, batch only when transaction semantics permit, deduplicate retries, avoid per-user fan-out for global events unless the audience opted in, paginate reads, and do not keep a listener open across every page. Functions are optional only if the free-tier deployment constraint allows them; otherwise the event-driven notification requirement needs an approved trusted backend or must be downgraded to status visibility.
+
+## Implementation status (Phase 7)
+
+The web app implements the recipient-scoped inbox, pagination, all/unread filters, and one-way mark-as-read operation. Firestore Rules deny client notification creation/deletion and constrain reads and updates to the recipient. Automatic event generation is deferred because Cloud Functions/billing were not approved; a trusted Admin SDK process or approved Cloud Functions deployment must create records idempotently before automatic notifications are available.

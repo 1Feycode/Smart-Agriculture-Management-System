@@ -18,6 +18,7 @@ import { FarmerDashboardPage } from '../pages/FarmerDashboardPage'
 import { FarmerSoilTestsPage } from '../pages/FarmerSoilTestsPage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { NotificationsPage } from '../pages/NotificationsPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { PublicPlaceholderPage } from '../pages/PublicPlaceholderPage'
 import { RouteErrorPage } from '../pages/RouteErrorPage'
@@ -91,6 +92,7 @@ export const router = createBrowserRouter([
       { path: 'soil-tests', element: <FarmerSoilTestsPage /> },
       { path: 'soil-tests/new', element: <SoilTestFormPage /> },
       { path: 'soil-tests/:soilTestId', element: <SoilTestDetailsPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: '*', element: <DashboardPlaceholderPage role="farmer" /> },
     ],
   },
@@ -107,6 +109,7 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: <DashboardPlaceholderPage role="expert" /> },
       { path: 'soil-tests', element: <ExpertSoilTestsPage /> },
       { path: 'soil-tests/:soilTestId', element: <SoilTestDetailsPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: '*', element: <DashboardPlaceholderPage role="expert" /> },
     ],
   },
@@ -121,6 +124,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <DashboardPlaceholderPage role="dataManager" /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: '*', element: <DashboardPlaceholderPage role="dataManager" /> },
     ],
   },
@@ -141,6 +145,7 @@ export const router = createBrowserRouter([
       { path: 'soil-tests', element: <AdminSoilTestsPage /> },
       { path: 'soil-tests/:soilTestId', element: <SoilTestDetailsPage /> },
       { path: 'activity', element: <AdminActivityPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: '*', element: <DashboardPlaceholderPage role="admin" /> },
     ],
   },
@@ -157,6 +162,7 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: <DashboardPlaceholderPage role="superadmin" /> },
       { path: 'users', element: <SuperadminUsersPage /> },
       { path: 'activity', element: <AdminActivityPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: '*', element: <DashboardPlaceholderPage role="superadmin" /> },
     ],
   },

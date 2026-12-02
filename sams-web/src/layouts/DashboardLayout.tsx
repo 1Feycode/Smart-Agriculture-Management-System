@@ -37,6 +37,8 @@ export function DashboardLayout({ role }: DashboardLayoutProps) {
         ? 'Review append-only records of privileged administrative actions.'
       : role === 'superadmin' && location.pathname.startsWith('/superadmin/activity')
         ? 'Review append-only records of account and privileged system actions.'
+      : location.pathname.endsWith('/notifications')
+        ? 'Review notification history and mark items as read.'
     : 'A foundation shell for future SAMS workflows.'
   const breadcrumbs: BreadcrumbItem[] = [
     { label: navigation.label, href: navigation.basePath },

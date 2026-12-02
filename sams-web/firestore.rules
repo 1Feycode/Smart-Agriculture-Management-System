@@ -106,6 +106,47 @@ service cloud.firestore {
         && get(profilePath).data.status == 'active';
     }
 
+    function activeSamsUser() {
+      let profilePath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(profilePath)
+        && get(profilePath).data.status == 'active'
+        && get(profilePath).data.role in [
+          'farmer', 'expert', 'dataManager', 'admin', 'superadmin'
+        ];
+    }
+
+    function validNotification(data) {
+      return data.keys().hasAll([
+          'recipientUid', 'type', 'title', 'body', 'createdAt', 'readAt', 'dedupeKey'
+        ])
+        && data.keys().hasOnly([
+          'recipientUid', 'type', 'title', 'body', 'entityPath',
+          'createdAt', 'readAt', 'dedupeKey'
+        ])
+        && data.recipientUid is string
+        && data.recipientUid.size() > 0
+        && data.type in [
+          'question_answered', 'recommendation_reviewed',
+          'recommendation_needs_information', 'weather_alert',
+          'market_price_update', 'account_status_changed', 'administrative_action'
+        ]
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && data.body is string
+        && data.body.size() > 0
+        && data.body.size() <= 500
+        && (!('entityPath' in data)
+          || (data.entityPath is string && data.entityPath.size() <= 500))
+        && data.createdAt is timestamp
+        && (data.readAt == null || data.readAt is timestamp)
+        && data.dedupeKey is string
+        && data.dedupeKey.size() > 0
+        && data.dedupeKey.size() <= 200;
+    }
+
     function validRole(value) {
       return value in ['farmer', 'expert', 'dataManager', 'admin', 'superadmin'];
     }
@@ -351,6 +392,20 @@ service cloud.firestore {
           || (activeExpert() && request.resource.data.action == 'soil_reviewed')
         );
       allow update, delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get, list: if activeSamsUser()
+        && resource.data.recipientUid == request.auth.uid;
+      allow create: if false;
+      allow update: if activeSamsUser()
+        && resource.data.recipientUid == request.auth.uid
+        && validNotification(resource.data)
+        && validNotification(request.resource.data)
+        && resource.data.readAt == null
+        && request.resource.data.readAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']);
+      allow delete: if false;
     }
 
     match /crops/{cropId} {

@@ -45,6 +45,12 @@ This setup avoids Cloud Functions and uses Firebase Authentication and Firestore
 - The `/admin/activity` page shows recent actor, action, entity, reason, and before/after summaries.
 - Activity logging remains a client-transaction fallback until a trusted Firebase Function or Admin SDK workflow is approved. All log writes require an authenticated actor UID and an active privileged profile.
 
+## Phase 7: notification inbox foundation
+
+- Each authenticated active account has a paginated, recipient-scoped notification inbox at its role's `/.../notifications` route, with all/unread filters and a one-way mark-as-read action.
+- Firestore Rules deny client creation and deletion, allow recipients to read only their own valid notification records, and permit only an unread-to-read `readAt` update.
+- Notification history is indexed by recipient and creation date. This phase does not create notifications automatically: Cloud Functions were not approved, and no trusted backend is configured. Until a trusted backend is approved and deployed, inboxes will remain empty unless notifications are populated by a trusted external process.
+
 ## Requirements
 
 - Node.js 20.19+ or 22.12+

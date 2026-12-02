@@ -69,6 +69,7 @@ export const dashboardNavigation: Record<DashboardRole, DashboardNavigation> = {
       { label: 'Products', href: '/data/products', icon: Sprout },
       { label: 'Market prices', href: '/data/prices', icon: Database },
       { label: 'Reports', href: '/data/reports', icon: FileText },
+      { label: 'Notifications', href: '/data/notifications', icon: Bell },
     ],
   },
   admin: {
@@ -82,6 +83,7 @@ export const dashboardNavigation: Record<DashboardRole, DashboardNavigation> = {
       { label: 'Public content', href: '/admin/content', icon: BookOpen },
       { label: 'Activity log', href: '/admin/activity', icon: Activity },
       { label: 'Reports', href: '/admin/reports', icon: FileText },
+      { label: 'Notifications', href: '/admin/notifications', icon: Bell },
     ],
   },
   superadmin: {
@@ -91,6 +93,7 @@ export const dashboardNavigation: Record<DashboardRole, DashboardNavigation> = {
       { label: 'Overview', href: '/superadmin/dashboard', icon: LayoutDashboard },
       { label: 'User management', href: '/superadmin/users', icon: UserCog },
       { label: 'Activity log', href: '/superadmin/activity', icon: Activity },
+      { label: 'Notifications', href: '/superadmin/notifications', icon: Bell },
     ],
   },
 }
